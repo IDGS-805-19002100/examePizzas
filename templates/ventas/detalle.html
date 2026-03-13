@@ -1,0 +1,59 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="bg-white p-8 rounded-lg shadow-lg max-w-2xl mx-auto">
+    <div class="flex justify-between items-center mb-6 border-b pb-4">
+        <h2 class="text-3xl font-bold text-gray-800">Detalle del Pedido #{{ pedido.id_pedido }}</h2>
+        <a href="{{ url_for('ventas.reportes') }}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition">
+            Volver
+        </a>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 mb-8">
+        <div>
+            <p class="text-sm text-gray-500 uppercase font-bold">Cliente</p>
+            <p class="text-lg text-gray-800">{{ pedido.cliente.nombre }}</p>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500 uppercase font-bold">Fecha</p>
+            <p class="text-lg text-gray-800">{{ pedido.fecha.strftime('%d/%m/%Y') }}</p>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500 uppercase font-bold">Dirección</p>
+            <p class="text-lg text-gray-800">{{ pedido.cliente.direccion }}</p>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500 uppercase font-bold">Teléfono</p>
+            <p class="text-lg text-gray-800">{{ pedido.cliente.telefono }}</p>
+        </div>
+    </div>
+
+    <h3 class="text-xl font-bold mb-4 text-blue-900">Productos</h3>
+    <table class="w-full mb-6">
+        <thead>
+            <tr class="bg-gray-100 text-left">
+                <th class="p-2 border">Cant.</th>
+                <th class="p-2 border">Tamaño / Ingredientes</th>
+                <th class="p-2 border text-right">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in detalles %}
+            <tr>
+                <td class="p-2 border">{{ d.cantidad }}</td>
+                <td class="p-2 border">
+                    <span class="font-bold">{{ d.pizza.tamano }}</span><br>
+                    <small class="text-gray-600">{{ d.pizza.ingredientes }}</small>
+                </td>
+                <td class="p-2 border text-right">${{ "%.2f"|format(d.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody> 
+        <tfoot>
+            <tr class="bg-gray-50">
+                <td colspan="2" class="p-2 text-right font-bold text-xl">TOTAL FINAL:</td>
+                <td class="p-2 text-right font-bold text-xl text-green-700">${{ "%.2f"|format(pedido.total) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-2xl font-bold mb-6">Reporte de Ventas</h2>
+    
+    <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 bg-gray-50 p-4 rounded border">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
+        <div>
+            <label class="block text-sm font-bold">Filtrar por:</label>
+            <select name="tipo_filtro" class="w-full border p-2 rounded">
+                <option value="dia">Día de la semana (Ej: Lunes)</option>
+                <option value="mes">Mes (Ej: Enero)</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-bold">Valor de búsqueda:</label>
+            <input type="text" name="valor" class="w-full border p-2 rounded" placeholder="Escribe aquí..." required>
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-700">
+                Consultar 🔍
+            </button>
+        </div>
+    </form>
+
+    <h3 class="text-lg font-bold mb-4">Resultados para: <span class="text-blue-600 capitalize">{{ filtro if filtro else 'Todos' }}</span></h3>
+    
+    <table class="w-full border-collapse">
+        <thead>
+            <tr class="bg-blue-900 text-white text-left">
+                <th class="p-3 border">Fecha</th>
+                <th class="p-3 border">Cliente</th>
+                <th class="p-3 border">Total</th>
+                <th class="p-3 border">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos %}
+            <tr class="hover:bg-gray-50">
+                <td class="p-3 border">{{ pedido.fecha.strftime('%d/%m/%Y') }}</td>
+                <td class="p-3 border">{{ pedido.cliente.nombre }}</td>
+                <td class="p-3 border font-bold">${{ "%.2f"|format(pedido.total) }}</td>
+                <td class="p-3 border">
+                    <a href="{{ url_for('ventas.detalle', id_pedido=pedido.id_pedido) }}" class="text-blue-600 font-bold hover:underline">Ver Detalle</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="p-4 text-center text-gray-500">No se encontraron ventas para este filtro.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="mt-8 text-3xl font-black text-right text-green-700">
+        Ventas totales: ${{ "%.2f"|format(total) }}
+    </div>
+</div>
+{% endblock %}

@@ -1,22 +1,26 @@
-{%macro datos(name,placeholder,type='text')%}
- 
-<p><input name="{{name}}" type="{{type}}" placeholder="{{placeholder}}" > </p>
- 
-{%endmacro%}
- 
-{%macro camposNuevos(field) %}
-<h2 class="font-bold text-gray-800">{{field.label}}</h2>
-<dd>{{field(**kwargs) | safe}}</dd>
-{%if field.errors%}
-<ul>
-    {%for error in field.errors%}
-        <li style="color: red;">{{error}}</li>
-    {%endfor%}
-</ul>
- 
-{%endif%}
-{%endmacro%}
- 
-'''
-color de le tra en
-telwind es text-gray-900
+{% macro camposNuevos(field) %}
+<div class="mb-4">
+    <label class="block text-sm font-bold text-gray-900 mb-1">{{ field.label }}</label>
+    {{ field(class="w-full border-2 border-gray-300 p-2 rounded-md focus:border-blue-500 focus:outline-none text-gray-900", **kwargs) | safe }}
+    
+    {% if field.errors %}
+    <ul class="mt-1">
+        {% for error in field.errors %}
+            <li class="text-red-600 text-xs font-semibold italic">{{ error }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro render_radio(field) %}
+<div class="mb-4">
+    <span class="block text-sm font-bold text-gray-900 mb-2">{{ field.label }}</span>
+    {% for subfield in field %}
+        <label class="flex items-center space-x-2 mb-1 text-gray-900">
+            {{ subfield(class="form-radio text-blue-600") }}
+            <span>{{ subfield.label.text }}</span>
+        </label>
+    {% endfor %}
+</div>
+{% endmacro %}

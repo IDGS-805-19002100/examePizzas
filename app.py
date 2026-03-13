@@ -1,49 +1,31 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect, url_for
 from flask_wtf.csrf import CSRFProtect
 from flask_migrate import Migrate
 from config import DevelopmentConfig
 from models import db
 
-
-from alumnos import alumnos
-from maestros import maestros
-from cursos.routes import cursos
-from inscripciones.routes import inscripciones
+# Importación de Blueprints
+from pedidos.routes import pedidos
+from ventas.routes import ventas
 
 app = Flask(__name__)
 app.config.from_object(DevelopmentConfig)
 
-
+# Inicialización de extensiones
 db.init_app(app)
 migrate = Migrate(app, db)
 csrf = CSRFProtect(app)
 
-
-app.register_blueprint(alumnos, url_prefix='/alumnos')
-app.register_blueprint(maestros, url_prefix='/maestros')
-app.register_blueprint(cursos, url_prefix='/cursos')
-app.register_blueprint(inscripciones, url_prefix='/inscripciones')
-
+# Registro de Blueprints
+app.register_blueprint(pedidos, url_prefix='/pedidos')
+app.register_blueprint(ventas, url_prefix='/ventas')
 
 @app.route("/", methods=['GET'])
 @app.route("/index")
 def index():
-    
-    return render_template("index.html")
-
-
-
-
-
-
-
-
-@app.errorhandler(404)
-def page_not_found(e):
-    return render_template("404.html"), 404
+    # CORRECCIÓN: Redirigimos a la ruta del blueprint de pedidos
+    # donde sí se crea el objeto 'form'
+    return redirect(url_for('pedidos.registro'))
 
 if __name__ == '__main__':
-    
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    app.run()
